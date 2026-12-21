@@ -1,0 +1,32 @@
+name: Release Entity Desk
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag"
+        required: true
+        default: "entity-desk-v1"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish alkayan-desk.html as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ inputs.tag }}"
+          cp desk.html alkayan-desk.html
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" alkayan-desk.html --clobber
+          else
+            gh release create "$TAG" alkayan-desk.html \
+              --title "ALKAYAN — The Entity's Desk" \
+              --notes "Standalone interactive 3D desk experience — single HTML file with Three.js bundled. Open alkayan-desk.html in any modern browser." \
+              --target "${{ github.ref_name }}"
+          fi
