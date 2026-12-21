@@ -1,12 +1,10 @@
 name: Release Entity Desk
 
 on:
+  push:
+    branches:
+      - arena/2eee96d3-alkayan-website
   workflow_dispatch:
-    inputs:
-      tag:
-        description: "Release tag"
-        required: true
-        default: "entity-desk-v1"
 
 permissions:
   contents: write
@@ -20,7 +18,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="${{ inputs.tag }}"
+          TAG="entity-desk-v1"
           cp desk.html alkayan-desk.html
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" alkayan-desk.html --clobber
